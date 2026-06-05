@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лабораторна робота №4 — Варіант 10</title>
+
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cream: #f8f5f0;
+      --brown-dark: #3b2314;
+      --brown-mid: #7c4a2a;
+      --brown-light: #b08968;
+      --accent: #c9793a;
+      --card-bg: #ffffff;
+      --text: #3b2314;
+      --muted: #9e7b61;
+      --border: #e8ddd4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--cream);
+      color: var(--text);
+      font-family: 'Lato', sans-serif;
+      min-height: 100vh;
+      padding: 0;
+      margin: 0;
+    }
+
+    .site-header {
+      background-image: linear-gradient(rgba(59,35,20,0.82), rgba(59,35,20,0.82)), url('zerna.png');
+      background-size: cover;
+      background-position: center;
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+    .site-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      color: #fff;
+      letter-spacing: .04em;
+      margin: 0 0 .4rem;
+    }
+    .site-header p {
+      color: #d9c4b0;
+      font-size: .85rem;
+      margin: 0 0 1.2rem;
+      letter-spacing: .06em;
+    }
+    .site-header nav a {
+      color: #e6ccb2;
+      text-decoration: none;
+      font-weight: 700;
+      margin: 0 12px;
+      font-size: .9rem;
+      transition: color .25s;
+    }
+    .site-header nav a:hover { color: #fff; }
+
+    .lab-wrapper {
+      padding: 2.5rem 1.5rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .row-label {
+      font-family: 'Lato', sans-serif;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: .6rem;
+      padding-left: 4px;
+    }
+
+    .block {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 1.2rem;
+      overflow: hidden;
+      box-shadow: 0 3px 14px rgba(59,35,20,.07);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .block:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(59,35,20,.14);
+    }
+
+    .block-img {
+      width: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .block-img-hero   { height: 260px; }
+    .block-img-medium { height: 200px; }
+    .block-img-small  { height: 160px; }
+
+    .block-body { padding: 1.2rem 1.3rem; }
+    .block-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--brown-dark);
+      margin-bottom: .45rem;
+    }
+    .block-text {
+      font-size: .87rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0;
+    }
+    .block-tag {
+      display: inline-block;
+      margin-top: .7rem;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 4px;
+      padding: .2rem .6rem;
+    }
+
+    .row-1 .block { border-top: 3px solid var(--accent); }
+    .row-2 .block { border-top: 3px solid var(--brown-mid); }
+    .row-3 .block { border-top: 3px solid #8aaa72; }
+    .row-4 .block { border-top: 3px solid #6ea8c8; }
+
+    .row-1 .block-title { color: var(--accent); }
+    .row-2 .block-title { color: var(--brown-mid); }
+    .row-3 .block-title { color: #5a8040; }
+    .row-4 .block-title { color: #3474a0; }
+
+    .row-2 .block-tag { background: var(--brown-mid); }
+    .row-3 .block-tag { background: #6a9e50; }
+    .row-4 .block-tag { background: #3474a0; }
+
+    .mini-table { width: 100%; border-collapse: collapse; font-size: .82rem; margin-top: .5rem; }
+    .mini-table th { background: var(--brown-light); color: #fff; padding: 8px 10px; text-align: left; }
+    .mini-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+    .mini-table tr:last-child td { border-bottom: none; }
+    .mini-table tr:nth-child(even) td { background: #f8f0ea; }
+
+    .contact-item { font-size: .85rem; color: var(--muted); margin-bottom: .45rem; }
+    .contact-item strong { color: var(--text); }
+    .contact-item a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .contact-item a:hover { text-decoration: underline; }
+
+    .fact-box {
+      background: #fdf7f0;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 1rem 1.2rem;
+      font-size: .84rem;
+      color: var(--muted);
+      margin-top: .6rem;
+      line-height: 1.6;
+    }
+    .fact-box strong { color: var(--text); display: block; margin-bottom: .3rem; font-family: 'Playfair Display', serif; }
+
+    .legend {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem 1.6rem;
+      margin-top: 2rem;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+    .legend h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: .9rem;
+    }
+    .legend ul { padding-left: 1.2rem; margin: 0; }
+    .legend li { margin-bottom: .4rem; line-height: 1.6; }
+    .legend span { color: var(--accent); font-weight: 700; }
+
+    .site-footer {
+      background-image: linear-gradient(rgba(59,35,20,0.85), rgba(59,35,20,0.85)), url('zerna.png');
+      background-size: cover;
+      background-position: center;
+      color: #d9c4b0;
+      text-align: center;
+      padding: 1.8rem 1rem;
+      font-size: .8rem;
+      margin-top: 2rem;
+      letter-spacing: .04em;
+    }
+
+    @media (max-width: 575px) {
+      .row-2-xs { order: 4; }
+      .row-4-xs { order: 2; }
+      .block-img-hero { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>☕ Кав'ярня «Тепле Горнятко»</h1>
+  <p>Лабораторна робота №4 · Bootstrap 4 · Варіант 10 · ХНУРЕ 2026</p>
+
+</header>
+
+<div class="lab-wrapper">
+
+  <p class="row-label">Ряд 1 — 2 блоки (col-md-4 · col-lg-6)</p>
+  <div class="row row-1">
+
+    <!-- Блок 1.1 -->
+    <div class="col-12 col-sm-12 col-md-4 col-lg-6">
+      <div class="block">
+        <img src="cup.png" alt="Чашка кави лате" class="block-img block-img-hero">
+        <div class="block-body">
+          <div class="block-title">Вітаємо у нашій кав'ярні!</div>
+          <p class="block-text">Ми — невелика крафтова кав'ярня у самому серці міста. Наша мета — дарувати вам гарний настрій разом із кожним ковтком свіжозвареної кави.</p>
+          <span class="block-tag">Головна</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Блок 1.2 -->
+    <div class="col-12 col-sm-12 col-md-4 col-lg-6">
+      <div class="block">
+        <img src="coffe.png" alt="Атмосфера кав'ярні" class="block-img block-img-hero">
+        <div class="block-body">
+          <div class="block-title">Про нас</div>
+          <p class="block-text">У нас ви знайдете не лише класичні напої, але й авторські десерти, приготовані з любов'ю. Кожна деталь інтер'єру — про затишок і тепло.</p>
+          <span class="block-tag">Про кав'ярню</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- РЯД 2 -->
+  <p class="row-label">Ряд 2 — 1 блок (col-12)</p>
+  <div class="row row-2">
+
+    <div class="col-12 row-2-xs">
+      <div class="block">
+        <img src="zerna.png" alt="Кавові зерна" class="block-img" style="height:220px; object-fit:cover;">
+        <div class="block-body">
+          <div class="block-title">Цікавий факт про каву</div>
+          <p class="block-text">Кава є другим за обсягами торгівлі товаром у світі після нафти. Щодня у світі випивають близько <strong>2,25 мільярда чашок кави</strong>! Ми пишаємось тим, що варимо свою каву з відборних зерен, щоб кожна чашка була особливою.</p>
+          <span class="block-tag">Цікаво знати</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- РЯД 3  -->
+  <p class="row-label">Ряд 3 — блок 8 кол. + 2 × 2 кол. (md)</p>
+  <div class="row row-3">
+
+    <!-- Блок 3.1 -->
+    <div class="col-12 col-md-8">
+      <div class="block">
+        <div class="block-body">
+          <div class="block-title">Що ми пропонуємо</div>
+          <p class="block-text" style="margin-bottom:.7rem;">Наш асортимент — це поєднання класики та авторських рецептів:</p>
+          <ul style="font-size:.86rem; color:var(--muted); line-height:1.8; padding-left:1.2rem; margin-bottom:.9rem;">
+            <li><strong style="color:var(--text)">Гарячі напої:</strong> Еспресо, Американо, Капучино, Лате</li>
+            <li><strong style="color:var(--text)">Холодні напої:</strong> Айс-лате, Лимонади</li>
+            <li><strong style="color:var(--text)">Свіжа випічка:</strong> Круасани, Макаронс</li>
+          </ul>
+
+          <h5 style="font-family:'Playfair Display',serif; font-size:.95rem; color:var(--text); margin-bottom:.6rem;">Графік роботи</h5>
+          <table class="mini-table">
+            <tr><th>День тижня</th><th>Години роботи</th></tr>
+            <tr><td>Понеділок — П'ятниця</td><td>08:00 – 20:00</td></tr>
+            <tr><td>Субота — Неділя</td><td>09:00 – 21:00</td></tr>
+          </table>
+          <span class="block-tag">Меню</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Блок 3.2 -->
+    <div class="col-12 col-md-2">
+      <div class="block">
+        <div class="block-body">
+          <div class="block-title">Адреса</div>
+          <div class="contact-item"><strong>📍</strong> вул. Кавова, 12, м. Харків</div>
+          <div class="contact-item"><strong>📞</strong> <a href="tel:+380991234567">+380 99 123 45 67</a></div>
+          <div class="contact-item"><strong>✉️</strong> <a href="mailto:hello@teple-gornyatko.ua">hello@teple-gornyatko.ua</a></div>
+          <span class="block-tag">Контакти</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Блок 3.3 -->
+    <div class="col-12 col-md-2 d-none d-md-block">
+      <div class="block">
+        <div class="block-body">
+          <div class="block-title">Прийдіть до нас!</div>
+          <p class="block-text" style="font-size:.78rem;">Замовляйте десерти з собою або насолоджуйтесь атмосферою у залі.</p>
+          <p class="block-text" style="font-size:.72rem; margin-top:.5rem; color:#c9793a;">⚠️ Цей блок зникає на малих екранах (d-none d-md-block)</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!--РЯД 4 -->
+  <p class="row-label">Ряд 4 — 1 блок (col-12)</p>
+  <div class="row row-4">
+
+    <div class="col-12 row-4-xs">
+      <div class="block">
+        <div class="block-body">
+          <div class="block-title">Як нас знайти</div>
+          <p class="block-text">Завітайте до нас на філіжанку кави або замовляйте десерти з собою! Ми чекаємо вас щодня.</p>
+          <div class="row mt-3">
+            <div class="col-12 col-sm-6">
+              <div class="contact-item"><strong>Адреса:</strong> вул. Кавова, 12, м. Харків</div>
+              <div class="contact-item"><strong>Email:</strong> <a href="mailto:hello@teple-gornyatko.ua">hello@teple-gornyatko.ua</a></div>
+              <div class="contact-item"><strong>Телефон:</strong> <a href="tel:+380991234567">+380 99 123 45 67</a></div>
+            </div>
+            <div class="col-12 col-sm-6">
+              <div class="fact-box">
+                <strong>☕ Цікавий факт</strong>
+                Слово «кава» (coffee) походить від арабського «qahwa» — напій, що дарує бадьорість. Ми ділимось цією бадьорістю з вами кожного дня!
+              </div>
+            </div>
+          </div>
+          <span class="block-tag">Контакти</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <h2>Поведінка при зміні ширини екрана</h2>
+    <ul>
+      <li><span>≥992px (lg/xl)</span> — Ряд 1: блоки по <strong>6 колонок</strong> (col-lg-6), ідуть в рядок</li>
+      <li><span>768–991px (md)</span> — Ряд 1: блоки по <strong>4 колонки</strong> (col-md-4); Ряд 3: 3-ій блок <strong>видимий</strong></li>
+      <li><span>576–767px (sm)</span> — Ряд 3: 3-ій блок <strong>зникає</strong> (d-none d-md-block)</li>
+      <li><span>&lt;576px (xs)</span> — Блоки <strong>2-го і 4-го рядів міняються місцями</strong> (CSS order через .row-2-xs / .row-4-xs)</li>
+    </ul>
+  </div>
+
+</div>
+
+<!--  FOOTER -->
+<footer class="site-footer">
+  <p>&copy; 2026 Кав'ярня «Тепле Горнятко». Навчальний проєкт · ХНУРЕ · Лабораторна робота №4 · Варіант 10</p>
+</footer>
+
+</body>
+</html>

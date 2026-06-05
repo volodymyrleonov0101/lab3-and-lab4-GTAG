@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <title>JavaScript — Блоки завдань</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Unbounded:wght@400;700;900&display=swap');
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --accent1: #6ee7f7;
+      --accent2: #f7a06e;
+      --text: #e2e2f0;
+      --muted: #555570;
+      --mono: 'JetBrains Mono', monospace;
+      --display: 'Unbounded', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .site-header {
+      padding: 40px 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .site-title {
+      font-family: var(--display);
+      font-size: clamp(22px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--text);
+    }
+    .site-title span { color: var(--accent1); }
+
+    .block-nav {
+      display: flex;
+      gap: 0;
+      padding: 24px 48px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .block-tab {
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 36px;
+      cursor: pointer;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      transition: color .2s, border-color .2s;
+      position: relative;
+      top: 1px;
+    }
+    .block-tab:hover { color: var(--text); }
+    .block-tab.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+    .block-tab:nth-child(2).active { color: var(--accent2); border-bottom-color: var(--accent2); }
+
+    .task-nav {
+      display: flex;
+      gap: 8px;
+      padding: 20px 48px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .task-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .task-btn:hover { border-color: var(--accent1); color: var(--text); }
+    .task-btn.active { background: var(--accent1); border-color: var(--accent1); color: #000; font-weight: 700; }
+    .block-2 .task-btn:hover { border-color: var(--accent2); }
+    .block-2 .task-btn.active { background: var(--accent2); border-color: var(--accent2); color: #000; }
+
+    .task-area {
+      padding: 40px 48px;
+    }
+    .task-panel { display: none; }
+    .task-panel.visible { display: block; animation: fadeIn .3s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .task-label {
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .task-title {
+      font-family: var(--display);
+      font-size: clamp(18px, 2.5vw, 28px);
+      font-weight: 700;
+      margin-bottom: 32px;
+      color: var(--text);
+    }
+
+    /*TASK 1.1*/
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 640px;
+    }
+    .field-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+    .field input[type="text"] {
+      padding: 10px 16px;
+      background: #0a0a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      width: 280px;
+      transition: border-color .2s;
+    }
+    .field input[type="number"] {
+      padding: 10px 12px;
+      background: #0a0a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      width: 90px;
+      transition: border-color .2s;
+    }
+    .field input:focus { outline: none; border-color: var(--accent1); }
+    .btn-primary {
+      padding: 11px 28px;
+      background: var(--accent1);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      font-family: var(--display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: opacity .2s;
+      align-self: flex-end;
+    }
+    .btn-primary:hover { opacity: .85; }
+    .btn-secondary {
+      padding: 11px 28px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--display);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    .btn-secondary:hover { border-color: var(--accent1); }
+    .output-box {
+      margin-top: 20px;
+      padding: 20px 24px;
+      background: #0a0a0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 56px;
+      color: var(--accent1);
+      font-size: 24px;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    /*  TASK 1.2 */
+    #t12-stage {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #t12-ball {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f9ca24, #f0932b);
+      box-shadow: 0 0 30px #f9ca2455;
+      transition: top .4s ease, left .4s ease;
+    }
+    .stage-info {
+      position: absolute;
+      bottom: 16px;
+      left: 0; right: 0;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+
+    /* TASK 1.3 */
+    #t13-article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      max-width: 640px;
+    }
+    #t13-article p { line-height: 1.8; color: #aaa; margin-bottom: 12px; font-size: 16px; }
+    #t13-status { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+    /*  TASK 1.4 */
+    #t14-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    #t14-clock {
+      font-family: var(--display);
+      font-size: clamp(50px, 10vw, 90px);
+      font-weight: 900;
+      color: var(--accent1);
+      text-shadow: 0 0 40px #6ee7f744;
+      letter-spacing: 4px;
+      line-height: 1;
+    }
+    #t14-date {
+      font-size: 18px;
+      color: var(--muted);
+      letter-spacing: 3px;
+    }
+
+    /* TASK 1.5  */
+    #t15-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      max-width: 620px;
+      opacity: 1;
+    }
+    #t15-block p { line-height: 1.8; color: #aaa; margin-bottom: 10px; }
+    .btn-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    #t15-status { font-size: 12px; color: var(--muted); margin-top: 14px; }
+
+    /* TASK 2.3 */
+    #t23-layout {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    #t23-colorList {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      min-width: 220px;
+    }
+    #t23-colorList h3 { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .colorOption {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      transition: border-color .15s;
+      margin-bottom: 4px;
+    }
+    .colorOption:hover { border-color: #333; }
+    .colorOption.active { border-color: var(--accent1); }
+    .swatch { width: 22px; height: 22px; border-radius: 4px; flex-shrink: 0; }
+    .colorName { font-size: 13px; color: #aaa; }
+    #t23-square {
+      width: 200px;
+      height: 200px;
+      background: #000;
+      border-radius: 14px;
+      box-shadow: 0 0 60px #00000088;
+      transition: background .4s ease;
+      border: 1px solid var(--border);
+    }
+    #t23-label {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      width: 200px;
+    }
+
+    /*  TASK 2.4 */
+    #t24-layout {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .info-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 32px;
+      text-align: center;
+      min-width: 200px;
+    }
+    .info-panel .ptitle { font-size: 11px; letter-spacing: 3px; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; }
+    .info-panel .pvalue { font-family: var(--display); font-size: 40px; font-weight: 700; color: var(--accent1); }
+    .info-panel .psub { font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .coords-pair { display: flex; gap: 16px; }
+    #t24-keyDisplay { color: var(--accent2); }
+    #t24-keyCode { font-size: 16px; color: var(--muted); margin-top: 8px; }
+    #t24-hint { font-size: 11px; color: #333; margin-top: 6px; letter-spacing: 1px; }
+
+    /*TASK 2.5*/
+    #t25-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      background: var(--surface);
+      padding: 14px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      max-width: 460px;
+    }
+    .btn-size {
+      font-size: 17px;
+      font-weight: bold;
+      width: 42px;
+      height: 42px;
+      border: 2px solid #333;
+      background: #0a0a0f;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color .2s;
+      font-family: var(--mono);
+    }
+    .btn-size:hover { border-color: var(--accent2); }
+    #t25-sizeDisplay { font-size: 14px; color: var(--accent2); min-width: 50px; text-align: center; }
+    #t25-content {
+      background: var(--surface);
+      padding: 24px 28px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      line-height: 1.9;
+      max-width: 620px;
+      color: #bbb;
+    }
+    #t25-cookieInfo { margin-top: 12px; font-size: 11px; color: var(--muted); font-style: italic; }
+
+    /*TASK 2.6*/
+    #t26-wrap { max-width: 700px; }
+    #t26-controls { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+    #t26-phraseInput {
+      padding: 10px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 15px;
+      width: 320px;
+      font-family: var(--mono);
+      transition: border-color .2s;
+    }
+    #t26-phraseInput:focus { outline: none; border-color: var(--accent2); }
+    #t26-output {
+      font-family: var(--display);
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 700;
+      letter-spacing: 3px;
+      min-height: 70px;
+      word-break: break-word;
+      margin-bottom: 20px;
+    }
+    #t26-palette { display: flex; gap: 6px; flex-wrap: wrap; }
+    #t26-palette .swatch { width: 20px; height: 20px; border-radius: 3px; }
+
+    .block-section { display: none; }
+    .block-section.active { display: block; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="site-title">JS<span>.</span>Завдання</div>
+  </header>
+
+  <nav class="block-nav" id="blockNav">
+    <button class="block-tab active" data-block="1" onclick="switchBlock(1)">Блок 1</button>
+    <button class="block-tab"        data-block="2" onclick="switchBlock(2)">Блок 2</button>
+  </nav>
+
+  <div class="block-section active" id="block1">
+    <div class="task-nav" id="taskNav1">
+      <button class="task-btn active" onclick="switchTask(1, 1)">1.1 – Розмір шрифту</button>
+      <button class="task-btn"        onclick="switchTask(1, 2)">1.2 – Стрибаюча картинка</button>
+      <button class="task-btn"        onclick="switchTask(1, 3)">1.3 – Зміна &lt;p&gt;</button>
+      <button class="task-btn"        onclick="switchTask(1, 4)">1.4 – Годинник</button>
+      <button class="task-btn"        onclick="switchTask(1, 5)">1.5 – Ефект витирання</button>
+    </div>
+
+    <div class="task-area">
+
+      <!-- 1.1 -->
+      <div class="task-panel visible" id="t1-1">
+        <div class="task-label">Блок 1 · Завдання 1</div>
+        <div class="task-title">Функція зміни розміру шрифту</div>
+        <div class="card">
+          <div class="field-row">
+            <div class="field">
+              <label>Текст</label>
+              <input type="text" id="t11-text" value="Привіт, ХНУРЕ!">
+            </div>
+            <div class="field">
+              <label>Розмір (px)</label>
+              <input type="number" id="t11-size" value="24" min="8" max="120">
+            </div>
+          </div>
+          <button class="btn-primary" onclick="t11_show()">Показати</button>
+          <div class="output-box" id="t11-output">Текст з'явиться тут</div>
+        </div>
+      </div>
+
+      <!-- 1.2 -->
+      <div class="task-panel" id="t1-2">
+        <div class="task-label">Блок 1 · Завдання 2</div>
+        <div class="task-title">Стрибаюча картинка (setInterval)</div>
+        <div id="t12-stage">
+          <div id="t12-ball"></div>
+          <div class="stage-info">переміщується кожну секунду · setInterval</div>
+        </div>
+      </div>
+
+      <!-- 1.3 -->
+      <div class="task-panel" id="t1-3">
+        <div class="task-label">Блок 1 · Завдання 3</div>
+        <div class="task-title">getElementsByTagName + setAttribute</div>
+        <button class="btn-primary" onclick="t13_change()" style="margin-bottom:20px;">Встановити 15px для всіх &lt;p&gt;</button>
+        <div id="t13-status"></div>
+        <div id="t13-article">
+          <p>Це перший параграф. Він демонструє початковий розмір тексту на сторінці.</p>
+          <p>Другий параграф містить інший текст. Після натискання кнопки розмір усіх параграфів зміниться на 15px.</p>
+          <p>Третій параграф. JavaScript дозволяє динамічно змінювати властивості елементів.</p>
+          <p>Четвертий параграф — ще один приклад вмісту для демонстрації методу getElementsByTagName.</p>
+        </div>
+      </div>
+
+      <!-- 1.4 -->
+      <div class="task-panel" id="t1-4">
+        <div class="task-label">Блок 1 · Завдання 4</div>
+        <div class="task-title">Текстовий годинник</div>
+        <div id="t14-wrap">
+          <div id="t14-clock">00:00:00</div>
+          <div id="t14-date">--.--.----</div>
+        </div>
+      </div>
+
+      <!-- 1.5 -->
+      <div class="task-panel" id="t1-5">
+        <div class="task-label">Блок 1 · Завдання 5</div>
+        <div class="task-title">Ефект поступового витирання</div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="t15_start()">Розпочати витирання</button>
+          <button class="btn-secondary" onclick="t15_reset()">Скинути</button>
+        </div>
+        <div id="t15-block">
+          <p><strong>Цей блок поступово зникне.</strong></p>
+          <p>JavaScript за допомогою setInterval поступово зменшує opacity від 1 до 0, створюючи ефект fadeOut.</p>
+          <p>Коли opacity досягає нуля — таймер зупиняється через clearInterval.</p>
+        </div>
+        <div id="t15-status">Натисніть кнопку для запуску ефекту.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="block-section" id="block2">
+    <div class="task-nav block-2" id="taskNav2">
+      <button class="task-btn active" onclick="switchTask(2, 3)">2.3 – Колір квадрата</button>
+      <button class="task-btn"        onclick="switchTask(2, 4)">2.4 – Миша &amp; Клавіші</button>
+      <button class="task-btn"        onclick="switchTask(2, 5)">2.5 – Розмір + Cookie</button>
+      <button class="task-btn"        onclick="switchTask(2, 6)">2.6 – Розфарбовані букви</button>
+    </div>
+
+    <div class="task-area">
+
+      <!-- 2.3 -->
+      <div class="task-panel visible" id="t2-3">
+        <div class="task-label">Блок 2 · Завдання 3</div>
+        <div class="task-title">Зміна кольору квадрата</div>
+        <div id="t23-layout">
+          <div id="t23-colorList">
+            <h3>Колір квадрата</h3>
+            <div id="t23-colorSelect"></div>
+          </div>
+          <div>
+            <div id="t23-square"></div>
+            <div id="t23-label">Чорний (#000000)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.4 -->
+      <div class="task-panel" id="t2-4">
+        <div class="task-label">Блок 2 · Завдання 4</div>
+        <div class="task-title">Координати миші &amp; Клавіші клавіатури</div>
+        <div id="t24-layout">
+          <div class="info-panel">
+            <div class="ptitle">Позиція миші</div>
+            <div class="coords-pair">
+              <div>
+                <div class="ptitle">X</div>
+                <div class="pvalue" id="t24-mouseX">—</div>
+              </div>
+              <div>
+                <div class="ptitle">Y</div>
+                <div class="pvalue" id="t24-mouseY">—</div>
+              </div>
+            </div>
+            <div class="psub">пікселі · clientX/clientY</div>
+          </div>
+          <div class="info-panel">
+            <div class="ptitle">Натиснута клавіша</div>
+            <div class="pvalue" id="t24-keyDisplay" style="font-size:40px;">—</div>
+            <div id="t24-keyCode">Код: —</div>
+            <div id="t24-hint">Натисніть будь-яку клавішу</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.5 -->
+      <div class="task-panel" id="t2-5">
+        <div class="task-label">Блок 2 · Завдання 5</div>
+        <div class="task-title">Розмір шрифту + Cookie</div>
+        <div id="t25-toolbar">
+          <span style="font-size:12px;color:var(--muted);letter-spacing:1px;">Розмір тексту:</span>
+          <button class="btn-size" onclick="t25_change(-2)">A−</button>
+          <span id="t25-sizeDisplay">16px</span>
+          <button class="btn-size" onclick="t25_change(+2)">A+</button>
+        </div>
+        <div id="t25-content">
+          <p>Ласкаво просимо! Цей текст демонструє роботу зі збереженням налаштувань у cookies.</p>
+          <p>Змінюйте розмір кнопками <strong>A−</strong> та <strong>A+</strong>. Ваш вибір зберігається в cookie і відновлюється при наступному відкритті сторінки.</p>
+          <p>Cookies — невеликі дані, що браузер зберігає на стороні клієнта. Доступ через <code>document.cookie</code>.</p>
+        </div>
+        <div id="t25-cookieInfo">Cookie ще не встановлено на цій сесії.</div>
+      </div>
+
+      <!-- 2.6 -->
+      <div class="task-panel" id="t2-6">
+        <div class="task-label">Блок 2 · Завдання 6</div>
+        <div class="task-title">Розфарбовані букви</div>
+        <div id="t26-wrap">
+          <div id="t26-controls">
+            <input type="text" id="t26-phraseInput" value="Програмна інженерія">
+            <button class="btn-primary" onclick="t26_colorize()">Розфарбувати</button>
+          </div>
+          <div id="t26-output"></div>
+          <div id="t26-palette"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+
+  var currentBlock = 1;
+  var currentTasks = { 1: 1, 2: 3 };
+
+  function switchBlock(b) {
+    currentBlock = b;
+    document.querySelectorAll('.block-tab').forEach(function(el) {
+      el.classList.toggle('active', +el.dataset.block === b);
+    });
+    document.getElementById('block1').classList.toggle('active', b === 1);
+    document.getElementById('block2').classList.toggle('active', b === 2);
+  }
+
+  function switchTask(block, task) {
+    var prefix = 't' + block + '-';
+    document.querySelectorAll('#t' + block + '-' + currentTasks[block]).forEach(function(p) {
+      p.classList.remove('visible');
+    });
+    document.getElementById(prefix + task).classList.add('visible');
+
+    var nav = document.getElementById('taskNav' + block);
+    nav.querySelectorAll('.task-btn').forEach(function(btn, i) {
+      btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    currentTasks[block] = task;
+  }
+
+  // ─── TASK 1.1 ─────────────────────────────────────────────────
+
+  function t11_show() {
+    var text = document.getElementById('t11-text').value;
+    var size = parseInt(document.getElementById('t11-size').value);
+    var out = document.getElementById('t11-output');
+    out.textContent = text;
+    out.style.fontSize = size + 'px';
+    out.style.color = 'var(--accent1)';
+  }
+
+  // ─── TASK 1.2 ─────────────────────────────────────────────────
+
+  var t12_interval = null;
+
+  function t12_moveImage() {
+    var stage = document.getElementById('t12-stage');
+    var ball = document.getElementById('t12-ball');
+    var maxL = stage.offsetWidth - 70;
+    var maxT = stage.offsetHeight - 70 - 30;
+    ball.style.left = Math.floor(Math.random() * maxL) + 'px';
+    ball.style.top  = Math.floor(Math.random() * maxT) + 'px';
+  }
+
+  function t12_start() {
+    if (t12_interval) return;
+    t12_moveImage();
+    t12_interval = setInterval(t12_moveImage, 1000);
+  }
+
+  // ─── TASK 1.3 ─────────────────────────────────────────────────
+
+  function t13_change() {
+    var art = document.getElementById('t13-article');
+    var ps = art.getElementsByTagName('p');
+    for (var i = 0; i < ps.length; i++) {
+      ps[i].setAttribute('style', 'font-size: 15px;');
+    }
+    document.getElementById('t13-status').textContent =
+      'Розмір шрифту змінено для ' + ps.length + ' елементів <p>.';
+    document.getElementById('t13-status').style.color = 'var(--accent1)';
+    document.getElementById('t13-status').style.marginBottom = '12px';
+  }
+
+  // ─── TASK 1.4 ─────────────────────────────────────────────────
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function t14_update() {
+    var now = new Date();
+    document.getElementById('t14-clock').textContent =
+      pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+    var days = ['Неділя','Понеділок','Вівторок','Середа','Четвер','Пятниця','Субота'];
+    document.getElementById('t14-date').textContent =
+      days[now.getDay()] + ', ' + pad(now.getDate()) + '.' + pad(now.getMonth()+1) + '.' + now.getFullYear();
+  }
+  t14_update();
+  setInterval(t14_update, 1000);
+
+  // ─── TASK 1.5 ─────────────────────────────────────────────────
+
+  var t15_timer = null;
+
+  function t15_start() {
+    var block = document.getElementById('t15-block');
+    var opacity = parseFloat(block.style.opacity !== '' ? block.style.opacity : 1);
+    if (t15_timer !== null || opacity <= 0) return;
+    document.getElementById('t15-status').textContent = 'Витирання...';
+    t15_timer = setInterval(function() {
+      opacity -= 0.05;
+      if (opacity <= 0) {
+        opacity = 0;
+        clearInterval(t15_timer);
+        t15_timer = null;
+        document.getElementById('t15-status').textContent = 'Блок повністю сховано (opacity = 0).';
+      }
+      block.style.opacity = opacity.toFixed(2);
+    }, 50);
+  }
+
+  function t15_reset() {
+    if (t15_timer !== null) { clearInterval(t15_timer); t15_timer = null; }
+    document.getElementById('t15-block').style.opacity = '1';
+    document.getElementById('t15-status').textContent = 'Скинуто. Готово до повторного запуску.';
+  }
+
+  // ─── TASK 2.3 ─────────────────────────────────────────────────
+
+  (function() {
+    var colors = [
+      { name: 'Чорний',     hex: '#000000' },
+      { name: 'Синій',      hex: '#1e90ff' },
+      { name: 'Червоний',   hex: '#e74c3c' },
+      { name: 'Зелений',    hex: '#27ae60' },
+      { name: 'Фіолетовий', hex: '#9b59b6' },
+    ];
+    var square = document.getElementById('t23-square');
+    var label  = document.getElementById('t23-label');
+    var cont   = document.getElementById('t23-colorSelect');
+
+    colors.forEach(function(c, idx) {
+      var div = document.createElement('div');
+      div.className = 'colorOption' + (idx === 0 ? ' active' : '');
+      div.innerHTML =
+        '<div class="swatch" style="background:' + c.hex + '"></div>' +
+        '<span class="colorName">' + c.name + ' (' + c.hex + ')</span>';
+      div.addEventListener('click', function() {
+        cont.querySelectorAll('.colorOption').forEach(function(el) { el.classList.remove('active'); });
+        div.classList.add('active');
+        square.style.background = c.hex;
+        label.textContent = c.name + ' (' + c.hex + ')';
+        label.style.color = c.hex;
+      });
+      cont.appendChild(div);
+    });
+  })();
+
+  // ─── TASK 2.4 ─────────────────────────────────────────────────
+
+  document.addEventListener('mousemove', function(e) {
+    document.getElementById('t24-mouseX').textContent = e.clientX;
+    document.getElementById('t24-mouseY').textContent = e.clientY;
+  });
+
+  document.addEventListener('keydown', function(e) {
+    document.getElementById('t24-keyDisplay').textContent = e.key;
+    document.getElementById('t24-keyCode').textContent = 'Код клавіші: ' + e.keyCode;
+    document.getElementById('t24-hint').textContent = 'key="' + e.key + '" | code="' + e.code + '"';
+  });
+
+  // ─── TASK 2.5 ─────────────────────────────────────────────────
+
+  var t25_size = 16;
+  var T25_MIN = 10, T25_MAX = 36;
+
+  function t25_getCookie(name) {
+    var m = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function t25_setCookie(name, val, days) {
+    var d = new Date(); d.setTime(d.getTime() + days*86400000);
+    document.cookie = name + '=' + encodeURIComponent(val) + '; expires=' + d.toUTCString() + '; path=/';
+  }
+  function t25_apply(size) {
+    t25_size = size;
+    document.getElementById('t25-content').style.fontSize = size + 'px';
+    document.getElementById('t25-sizeDisplay').textContent = size + 'px';
+  }
+  function t25_change(delta) {
+    var ns = t25_size + delta;
+    if (ns < T25_MIN || ns > T25_MAX) return;
+    t25_apply(ns);
+    t25_setCookie('fontSize', ns, 365);
+    document.getElementById('t25-cookieInfo').textContent = 'Збережено в cookie: fontSize=' + ns + ' (365 днів)';
+  }
+  (function() {
+    var saved = t25_getCookie('fontSize');
+    if (saved && !isNaN(parseInt(saved))) {
+      t25_apply(parseInt(saved));
+      document.getElementById('t25-cookieInfo').textContent = 'Розмір відновлено з cookie: ' + saved + 'px';
+    }
+  })();
+
+  // ─── TASK 2.6 ─────────────────────────────────────────────────
+
+  var t26_colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#1abc9c','#3498db','#9b59b6','#e91e63'];
+
+  (function() {
+    var pal = document.getElementById('t26-palette');
+    t26_colors.forEach(function(c) {
+      var s = document.createElement('div');
+      s.className = 'swatch';
+      s.style.background = c;
+      pal.appendChild(s);
+    });
+  })();
+
+  function t26_colorize() {
+    var phrase = document.getElementById('t26-phraseInput').value;
+    var output = document.getElementById('t26-output');
+    output.innerHTML = '';
+    var ci = 0;
+    for (var i = 0; i < phrase.length; i++) {
+      var span = document.createElement('span');
+      if (phrase[i] === ' ') { span.innerHTML = ' '; }
+      else { span.textContent = phrase[i]; span.style.color = t26_colors[ci++ % t26_colors.length]; }
+      output.appendChild(span);
+    }
+  }
+  t26_colorize();
+
+  setTimeout(function() {
+    t12_moveImage();
+    t12_interval = setInterval(t12_moveImage, 1000);
+  }, 100);
+  </script>
+</body>
+</html>
